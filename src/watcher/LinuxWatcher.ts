@@ -5,6 +5,7 @@ import { join } from "node:path";
 import type { IWatcher } from "./IWatcher.js";
 import type { CrawledFile } from "../types.js";
 import { isNodeError } from "../utils.js";
+import { emitError } from "../emitter.js";
 import { BaseWatcher } from "./BaseWatcher.js";
 
 export class LinuxWatcher extends BaseWatcher implements IWatcher {
@@ -36,6 +37,12 @@ export class LinuxWatcher extends BaseWatcher implements IWatcher {
       this.handleEvent(fullPath).catch(() => {});
     });
     watcher.on("error", () => {
+      emitError({
+        type: "error",
+        path: dir,
+        timestamp: new Date().toISOString(),
+        reason: "unknown",
+      });
       watcher.close();
       this.watchers.delete(dir);
     });
