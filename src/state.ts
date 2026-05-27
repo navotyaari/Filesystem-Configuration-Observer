@@ -2,16 +2,13 @@ import { readFile, writeFile, rename, mkdir } from "node:fs/promises";
 import { homedir } from "node:os";
 import { join, dirname } from "node:path";
 import { emitError } from "./emitter.js";
+import { isNodeError } from "./utils.js";
 import type { StateFile } from "./types.js";
 
 const DEFAULT_STATE_PATH = join(homedir(), ".config", "fs-observer", "state.json");
 
 function buildEmptyState(): StateFile {
   return { schemaVersion: 1, updatedAt: new Date().toISOString(), files: {} };
-}
-
-function isNodeError(error: unknown): error is NodeJS.ErrnoException {
-  return error instanceof Error && "code" in error;
 }
 
 export async function readState(statePath: string = DEFAULT_STATE_PATH): Promise<StateFile> {

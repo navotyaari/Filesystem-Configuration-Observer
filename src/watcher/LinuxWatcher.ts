@@ -4,7 +4,8 @@ import { lstat, readdir } from "node:fs/promises";
 import { join } from "node:path";
 import type { IWatcher } from "./IWatcher.js";
 import type { CrawledFile } from "../types.js";
-import { BaseWatcher, isNodeError } from "./BaseWatcher.js";
+import { isNodeError } from "../utils.js";
+import { BaseWatcher } from "./BaseWatcher.js";
 
 export class LinuxWatcher extends BaseWatcher implements IWatcher {
   private watchers = new Map<string, FSWatcher>();

@@ -4,6 +4,7 @@ import { computeFingerprint } from "../fingerprint.js";
 import { emitError } from "../emitter.js";
 import { isConfig } from "../validate.js";
 import { MAX_FILE_SIZE } from "../constants.js";
+import { isNodeError } from "../utils.js";
 import type { OutputRecord, Config, CreatedRecord, ModifiedRecord, DeletedRecord } from "../types.js";
 
 const DEBOUNCE_MS = 100;
@@ -11,10 +12,6 @@ const DEBOUNCE_MS = 100;
 interface KnownEntry {
   fingerprint: string;
   config: Config;
-}
-
-export function isNodeError(error: unknown): error is NodeJS.ErrnoException {
-  return error instanceof Error && "code" in error;
 }
 
 export abstract class BaseWatcher {
