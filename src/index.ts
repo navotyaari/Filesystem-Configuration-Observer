@@ -73,7 +73,7 @@ async function main(): Promise<void> {
     })();
   });
 
-  await watcher.start(root);
+  await watcher.start(root, crawledMap);
 
   const shutdown = async (): Promise<void> => {
     await watcher.stop();

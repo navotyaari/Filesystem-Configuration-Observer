@@ -1,6 +1,5 @@
-import { lstat, readFile, readdir } from "node:fs/promises";
+import { lstat, readFile } from "node:fs/promises";
 import type { Stats } from "node:fs";
-import { join } from "node:path";
 import { computeFingerprint } from "../fingerprint.js";
 import { emitError } from "../emitter.js";
 import type { OutputRecord, Config, CreatedRecord, ModifiedRecord, DeletedRecord } from "../types.js";
@@ -120,33 +119,4 @@ export abstract class BaseWatcher {
     }
   }
 
-  protected async populateKnownState(dir: string): Promise<void> {
-    let names: string[];
-    try {
-      names = await readdir(dir);
-    } catch {
-      return;
-    }
-    for (const name of names) {
-      const fullPath = join(dir, name);
-      let stat: Stats;
-      try {
-        stat = await lstat(fullPath);
-      } catch {
-        continue;
-      }
-      if (stat.isSymbolicLink()) continue;
-      if (stat.isDirectory()) {
-        await this.populateKnownState(fullPath);
-      } else if (stat.isFile() && name.endsWith(".config.json") && stat.size <= MAX_FILE_SIZE) {
-        try {
-          const content = await readFile(fullPath);
-          const config = JSON.parse(content.toString()) as Config;
-          this.known.set(fullPath, { fingerprint: computeFingerprint(content), config });
-        } catch {
-          continue;
-        }
-      }
-    }
-  }
 }
