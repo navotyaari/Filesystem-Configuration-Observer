@@ -64,7 +64,7 @@ export async function* crawl(root: string): AsyncGenerator<DiscoveredRecord> {
   let inFlight = 0;
   let walkDone = false;
 
-  void (async () => {
+  (async () => {
     for await (const filePath of walkPaths(root)) {
       inFlight++;
       void limit(() => processFile(filePath)).then(result => {
@@ -74,10 +74,15 @@ export async function* crawl(root: string): AsyncGenerator<DiscoveredRecord> {
         notify = null;
       });
     }
-    walkDone = true;
-    (notify as (() => void) | null)?.();
-    notify = null;
-  })();
+  })()
+    .catch(() => {
+      emitError({ type: "error", path: root, timestamp: new Date().toISOString(), reason: "unknown" });
+    })
+    .finally(() => {
+      walkDone = true;
+      notify?.();
+      notify = null;
+    });
 
   while (!walkDone || inFlight > 0 || buffer.length > 0) {
     if (buffer.length === 0)
