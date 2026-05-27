@@ -55,7 +55,7 @@ async function main(): Promise<void> {
 
   const watcher = createWatcher();
 
-  let pendingWrite = Promise.resolve();
+  let writeQueue = Promise.resolve();
 
   watcher.onEvent((record) => {
     emitRecord(record);
@@ -66,7 +66,7 @@ async function main(): Promise<void> {
       currentState.files[record.path] = { fingerprint: record.fingerprint, lastSeenAt: eventTime, config: record.config };
     }
     currentState.updatedAt = eventTime;
-    pendingWrite = pendingWrite.then(() =>
+    writeQueue = writeQueue.then(() =>
       writeState(STATE_PATH, currentState).catch(() => {
         emitError({ type: "error", path: STATE_PATH, timestamp: new Date().toISOString(), reason: "unknown" });
       })
@@ -77,7 +77,7 @@ async function main(): Promise<void> {
 
   const shutdown = async (): Promise<void> => {
     await watcher.stop();
-    await pendingWrite;
+    await writeQueue;
     process.exit(0);
   };
 
