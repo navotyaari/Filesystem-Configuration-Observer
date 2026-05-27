@@ -69,7 +69,7 @@ async function processFile(filePath: string): Promise<DiscoveredRecord | null> {
 
 export async function* crawl(root: string): AsyncGenerator<DiscoveredRecord> {
   const limit = pLimit(20);
-  const buffer: Array<DiscoveredRecord | null> = [];
+  const buffer: Array<DiscoveredRecord> = [];
   let notify: (() => void) | null = null;
   let inFlight = 0;
   let walkDone = false;
@@ -78,7 +78,7 @@ export async function* crawl(root: string): AsyncGenerator<DiscoveredRecord> {
     for await (const filePath of walkPaths(root)) {
       inFlight++;
       void limit(() => processFile(filePath))
-        .then(result => { buffer.push(result); })
+        .then(result => { if (result !== null) buffer.push(result); })
         .catch(() => {
           emitError({
             type: "error",
@@ -107,8 +107,7 @@ export async function* crawl(root: string): AsyncGenerator<DiscoveredRecord> {
     if (buffer.length === 0)
       await new Promise<void>(resolve => { notify = resolve; });
     while (buffer.length > 0) {
-      const result = buffer.shift()!;
-      if (result !== null) yield result;
+      yield buffer.shift()!;
     }
   }
 }
