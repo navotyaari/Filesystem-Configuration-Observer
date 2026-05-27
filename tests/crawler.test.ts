@@ -102,7 +102,18 @@ describe("crawl", () => {
       nodePath.join(targetDir, "linked.config.json"),
       JSON.stringify(validConfig)
     );
-    await fs.symlink(targetDir, nodePath.join(tmpDir, "link"));
+    try {
+      await fs.symlink(targetDir, nodePath.join(tmpDir, "link"));
+    } catch (err: unknown) {
+      if ((err as NodeJS.ErrnoException).code === "EPERM") {
+        throw new Error(
+          "Symlink test requires elevated privileges on Windows. " +
+          "Run your terminal as Administrator or enable Developer Mode " +
+          "in Windows Settings → For Developers → Developer Mode."
+        );
+      }
+      throw err;
+    }
 
     const results = await collect(crawl(tmpDir));
 
