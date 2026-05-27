@@ -60,6 +60,7 @@ export type OutputRecord =
 export interface StateEntry {
   fingerprint: string;
   lastSeenAt: string;
+  config: Config;
 }
 
 export interface StateFile {

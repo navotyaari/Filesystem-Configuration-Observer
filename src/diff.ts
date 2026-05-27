@@ -1,21 +1,9 @@
-import type { Config, OutputRecord, CreatedRecord, ModifiedRecord, DeletedRecord } from "./types.js";
-
-interface PersistedEntry {
-  fingerprint: string;
-  lastSeenAt: string;
-  config?: Config;
-}
-
-interface PersistedState {
-  schemaVersion: 1;
-  updatedAt: string;
-  files: Record<string, PersistedEntry>;
-}
+import type { Config, OutputRecord, CreatedRecord, ModifiedRecord, DeletedRecord, StateFile } from "./types.js";
 
 type CrawledFile = { fingerprint: string; config: Config };
 
 export function computeDiff(
-  persisted: PersistedState,
+  persisted: StateFile,
   crawled: Map<string, CrawledFile>
 ): OutputRecord[] {
   const timestamp = new Date().toISOString();
@@ -44,7 +32,7 @@ export function computeDiff(
         fingerprint,
         previousFingerprint: entry.fingerprint,
         config,
-        previousConfig: entry.config ?? config,
+        previousConfig: entry.config,
       };
       results.push(record);
     }

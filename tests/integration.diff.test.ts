@@ -4,10 +4,12 @@ import * as fs from "node:fs/promises";
 import * as nodePath from "node:path";
 import * as os from "node:os";
 
-const tmpDir = nodePath.join(os.tmpdir(), "fs-observer-diff-test");
-const testHomeDir = nodePath.join(os.tmpdir(), "fs-observer-diff-home");
-const statePath = nodePath.join(testHomeDir, ".config", "fs-observer", "state.json");
 const cliPath = nodePath.join(process.cwd(), "src", "index.ts");
+
+let tmpDir: string;
+let testHomeDir: string;
+let statePath: string;
+let _testRunId = 0;
 
 interface ParsedRecord {
   type: string;
@@ -15,6 +17,8 @@ interface ParsedRecord {
   path: string;
   fingerprint?: string;
   previousFingerprint?: string;
+  config?: { version: string };
+  previousConfig?: { version: string };
 }
 
 const validConfig = {
@@ -52,8 +56,10 @@ function parseNdjson(output: string): ParsedRecord[] {
 
 describe("integration: diff / restart", () => {
   beforeEach(async () => {
-    await fs.rm(tmpDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
-    await fs.rm(testHomeDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+    _testRunId++;
+    tmpDir = nodePath.join(os.tmpdir(), `fs-observer-diff-test-${_testRunId}`);
+    testHomeDir = nodePath.join(os.tmpdir(), `fs-observer-diff-home-${_testRunId}`);
+    statePath = nodePath.join(testHomeDir, ".config", "fs-observer", "state.json");
     await fs.mkdir(tmpDir, { recursive: true });
   });
 
@@ -153,6 +159,8 @@ describe("integration: diff / restart", () => {
     expect(typeof modified[0].fingerprint).toBe("string");
     expect(typeof modified[0].previousFingerprint).toBe("string");
     expect(modified[0].fingerprint).not.toBe(modified[0].previousFingerprint);
+    expect(modified[0].previousConfig?.version).toBe(validConfig.version);
+    expect(modified[0].config?.version).toBe(updatedConfig.version);
   }, 30000);
 
   it("corrupt state file is handled gracefully — files emit as created with source: 'startup_diff'", async () => {

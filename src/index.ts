@@ -44,9 +44,9 @@ async function main(): Promise<void> {
     schemaVersion: 1,
     updatedAt: crawlTimestamp,
     files: Object.fromEntries(
-      [...crawledMap.entries()].map(([path, { fingerprint }]) => [
+      [...crawledMap.entries()].map(([path, { fingerprint, config }]) => [
         path,
-        { fingerprint, lastSeenAt: crawlTimestamp },
+        { fingerprint, lastSeenAt: crawlTimestamp, config },
       ])
     ),
   };
@@ -61,7 +61,7 @@ async function main(): Promise<void> {
     if (record.type === "deleted") {
       delete currentState.files[record.path];
     } else if (record.type === "created" || record.type === "modified") {
-      currentState.files[record.path] = { fingerprint: record.fingerprint, lastSeenAt: eventTime };
+      currentState.files[record.path] = { fingerprint: record.fingerprint, lastSeenAt: eventTime, config: record.config };
     }
     currentState.updatedAt = eventTime;
     void (async () => {
