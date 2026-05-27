@@ -18,7 +18,7 @@ TypeScript was chosen for its strict type system, which catches interface mismat
 
 ## Crawl Strategy: AsyncGenerator Producer + p-limit Consumer
 
-**Why AsyncGenerator:** An AsyncGenerator yields results as they are discovered rather than collecting everything first. This produces lower latency to the first emitted record, lower peak memory usage, and better scalability compared to a collect-then-process approach. For very large directory trees, a collect-first strategy would delay all output until the entire tree is walked.
+**Why AsyncGenerator:** Traversal and file processing run concurrently. Each file path is submitted to p-limit the moment it is discovered by `walkPaths`; each result is yielded the moment that individual file read completes — without waiting for traversal to finish or for any other file. A shared buffer and a single `notify` callback coordinate the background traversal loop with the generator's consumer loop. Up to 20 file reads remain in flight at all times across both phases.
 
 **Why p-limit with concurrency 20:** Reading a file involves waiting for the OS to return bytes from disk or cache. That wait is I/O latency, not CPU work. Running up to 20 file reads in parallel keeps the disk pipeline full without overwhelming the OS file-descriptor limit. The concurrency cap of 20 is a conservative default that works well across macOS, Windows, and Linux without tuning.
 

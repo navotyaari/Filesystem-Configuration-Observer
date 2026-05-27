@@ -59,15 +59,32 @@ async function processFile(filePath: string): Promise<DiscoveredRecord | null> {
 
 export async function* crawl(root: string): AsyncGenerator<DiscoveredRecord> {
   const limit = pLimit(20);
-  const promises: Promise<DiscoveredRecord | null>[] = [];
+  const buffer: Array<DiscoveredRecord | null> = [];
+  let notify: (() => void) | null = null;
+  let inFlight = 0;
+  let walkDone = false;
 
-  for await (const filePath of walkPaths(root)) {
-    promises.push(limit(() => processFile(filePath)));
-  }
+  void (async () => {
+    for await (const filePath of walkPaths(root)) {
+      inFlight++;
+      void limit(() => processFile(filePath)).then(result => {
+        buffer.push(result);
+        inFlight--;
+        notify?.();
+        notify = null;
+      });
+    }
+    walkDone = true;
+    notify?.();
+    notify = null;
+  })();
 
-  for (const result of await Promise.all(promises)) {
-    if (result !== null) {
-      yield result;
+  while (!walkDone || inFlight > 0 || buffer.length > 0) {
+    if (buffer.length === 0)
+      await new Promise<void>(resolve => { notify = resolve; });
+    while (buffer.length > 0) {
+      const result = buffer.shift()!;
+      if (result !== null) yield result;
     }
   }
 }
