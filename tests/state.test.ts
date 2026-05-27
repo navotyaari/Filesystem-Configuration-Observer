@@ -15,6 +15,11 @@ const sampleState: StateFile = {
     "/test/app.config.json": {
       fingerprint: "sha256:abc123",
       lastSeenAt: "2026-05-27T00:00:00.000Z",
+      config: {
+        name: "test-app",
+        version: "1.0.0",
+        servers: [{ name: "main", command: "node", args: ["index.js"] }],
+      },
     },
   },
 };
