@@ -95,6 +95,29 @@ describe("crawl", () => {
     expect(stderrSpy).toHaveBeenCalled();
   });
 
+  it("skips files with valid JSON but wrong schema and emits a warning to stderr", async () => {
+    const stderrSpy = vi.spyOn(process.stderr, "write").mockImplementation(() => true);
+    await fs.writeFile(nodePath.join(tmpDir, "wrong.config.json"), JSON.stringify({ foo: "bar" }));
+
+    const results = await collect(crawl(tmpDir));
+
+    expect(results).toHaveLength(0);
+    expect(stderrSpy).toHaveBeenCalled();
+  });
+
+  it("skips files where servers contains invalid items and emits a warning", async () => {
+    const stderrSpy = vi.spyOn(process.stderr, "write").mockImplementation(() => true);
+    await fs.writeFile(
+      nodePath.join(tmpDir, "badservers.config.json"),
+      JSON.stringify({ name: "x", version: "1", servers: [null] })
+    );
+
+    const results = await collect(crawl(tmpDir));
+
+    expect(results).toHaveLength(0);
+    expect(stderrSpy).toHaveBeenCalled();
+  });
+
   it("does not follow symlinks", async () => {
     const targetDir = nodePath.join(tmpDir, "real");
     await fs.mkdir(targetDir);
