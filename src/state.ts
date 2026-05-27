@@ -12,13 +12,23 @@ function buildEmptyState(): StateFile {
 }
 
 export async function readState(statePath: string = DEFAULT_STATE_PATH): Promise<StateFile> {
+  let raw: string;
   try {
-    const raw = await readFile(statePath, "utf-8");
-    return JSON.parse(raw) as StateFile;
+    raw = await readFile(statePath, "utf-8");
   } catch (error) {
-    if (isNodeError(error) && error.code === "ENOENT") {
-      return buildEmptyState();
-    }
+    if (isNodeError(error) && error.code === "ENOENT") return buildEmptyState();
+    emitError({
+      type: "error",
+      path: statePath,
+      timestamp: new Date().toISOString(),
+      reason: isNodeError(error) && error.code === "EACCES" ? "permission_denied" : "unknown",
+    });
+    return buildEmptyState();
+  }
+
+  try {
+    return JSON.parse(raw) as StateFile;
+  } catch {
     emitError({
       type: "error",
       path: statePath,
