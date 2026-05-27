@@ -19,10 +19,6 @@ export abstract class BaseWatcher {
   protected known = new Map<string, KnownEntry>();
   protected debounceTimers = new Map<string, NodeJS.Timeout>();
 
-  onEvent(handler: (record: OutputRecord) => void): void {
-    this.handler = handler;
-  }
-
   protected scheduleProcess(filePath: string): void {
     const existing = this.debounceTimers.get(filePath);
     if (existing !== undefined) clearTimeout(existing);

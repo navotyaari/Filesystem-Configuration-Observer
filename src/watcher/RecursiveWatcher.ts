@@ -2,13 +2,14 @@ import { watch } from "node:fs";
 import type { FSWatcher } from "node:fs";
 import { join } from "node:path";
 import type { IWatcher } from "./IWatcher.js";
-import type { CrawledFile } from "../types.js";
+import type { CrawledFile, OutputRecord } from "../types.js";
 import { BaseWatcher } from "./BaseWatcher.js";
 
 export class RecursiveWatcher extends BaseWatcher implements IWatcher {
   private watcher: FSWatcher | null = null;
 
-  async start(root: string, initialState: Map<string, CrawledFile>): Promise<void> {
+  async start(root: string, initialState: Map<string, CrawledFile>, handler: (record: OutputRecord) => void): Promise<void> {
+    this.handler = handler;
     for (const [path, entry] of initialState) {
       this.known.set(path, entry);
     }

@@ -57,7 +57,7 @@ async function main(): Promise<void> {
 
   let writeQueue = Promise.resolve();
 
-  watcher.onEvent((record) => {
+  await watcher.start(root, crawledMap, (record) => {
     emitRecord(record);
     const eventTime = new Date().toISOString();
     if (record.type === "deleted") {
@@ -72,8 +72,6 @@ async function main(): Promise<void> {
       })
     );
   });
-
-  await watcher.start(root, crawledMap);
 
   const shutdown = async (): Promise<void> => {
     await watcher.stop();

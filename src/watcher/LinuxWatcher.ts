@@ -3,7 +3,7 @@ import type { FSWatcher, Stats } from "node:fs";
 import { lstat, readdir } from "node:fs/promises";
 import { join } from "node:path";
 import type { IWatcher } from "./IWatcher.js";
-import type { CrawledFile } from "../types.js";
+import type { CrawledFile, OutputRecord } from "../types.js";
 import { isNodeError } from "../utils.js";
 import { emitError } from "../emitter.js";
 import { BaseWatcher } from "./BaseWatcher.js";
@@ -11,7 +11,8 @@ import { BaseWatcher } from "./BaseWatcher.js";
 export class LinuxWatcher extends BaseWatcher implements IWatcher {
   private watchers = new Map<string, FSWatcher>();
 
-  async start(root: string, initialState: Map<string, CrawledFile>): Promise<void> {
+  async start(root: string, initialState: Map<string, CrawledFile>, handler: (record: OutputRecord) => void): Promise<void> {
+    this.handler = handler;
     for (const [path, entry] of initialState) {
       this.known.set(path, entry);
     }
