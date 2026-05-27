@@ -8,6 +8,7 @@ A CLI tool that recursively discovers, watches, and normalises `*.config.json` f
 
 - Node.js 18 or later
 - npm
+- **Supported platforms:** macOS, Windows, and Linux. Any other platform will exit with a fatal error on startup.
 
 ---
 

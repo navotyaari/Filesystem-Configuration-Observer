@@ -36,6 +36,8 @@ TypeScript was chosen for its strict type system, which catches interface mismat
 
 **Why 100ms debounce:** Editors commonly emit multiple raw OS events per logical save (create temp file, rename, sync, close). Without debouncing, a single user save could produce a burst of `created`, `modified`, and `deleted` events for the same path. A 100ms debounce window collapses these into a single event, which is what downstream consumers expect.
 
+**Unsupported platforms:** The factory emits a structured error to stderr and exits with code 1 for any platform other than `darwin`, `win32`, and `linux`. BSDs and other POSIX systems are not currently supported.
+
 ---
 
 ## State File Location
