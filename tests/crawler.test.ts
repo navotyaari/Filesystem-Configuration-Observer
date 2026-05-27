@@ -2,8 +2,9 @@ import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { crawl } from "../src/crawler.js";
 import * as fs from "node:fs/promises";
 import * as nodePath from "node:path";
+import * as os from "node:os";
 
-const tmpDir = "/tmp/fs-observer-test";
+const tmpDir = nodePath.join(os.tmpdir(), "fs-observer-test");
 
 const validConfig = {
   name: "test-app",

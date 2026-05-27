@@ -2,9 +2,10 @@ import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { readState, writeState } from "../src/state.js";
 import * as fs from "node:fs/promises";
 import * as nodePath from "node:path";
+import * as os from "node:os";
 import type { StateFile } from "../src/types.js";
 
-const tmpDir = "/tmp/fs-observer-state-test";
+const tmpDir = nodePath.join(os.tmpdir(), "fs-observer-state-test");
 const statePath = nodePath.join(tmpDir, "state.json");
 
 const sampleState: StateFile = {
