@@ -8,16 +8,13 @@ import type { DiscoveredRecord, Config } from "./types.js";
 const MAX_FILE_SIZE = 1024 * 1024;
 
 async function* walkPaths(dir: string): AsyncGenerator<string> {
-  const names = await readdir(dir);
-  for (const name of names) {
-    const fullPath = join(dir, name);
-    const stat = await lstat(fullPath);
-    if (stat.isSymbolicLink()) {
-      continue;
-    }
-    if (stat.isDirectory()) {
+  const entries = await readdir(dir, { withFileTypes: true });
+  for (const entry of entries) {
+    if (entry.isSymbolicLink()) continue;
+    const fullPath = join(dir, entry.name);
+    if (entry.isDirectory()) {
       yield* walkPaths(fullPath);
-    } else if (stat.isFile() && name.endsWith(".config.json")) {
+    } else if (entry.name.endsWith(".config.json")) {
       yield fullPath;
     }
   }

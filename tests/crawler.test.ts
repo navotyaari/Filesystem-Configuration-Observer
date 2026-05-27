@@ -118,7 +118,8 @@ describe("crawl", () => {
     const results = await collect(crawl(tmpDir));
 
     const paths = results.map((r) => r.path);
-    expect(paths.some((p) => p.includes("link"))).toBe(false);
+    const linkDir = nodePath.join(tmpDir, "link") + nodePath.sep;
+    expect(paths.some((p) => p.startsWith(linkDir))).toBe(false);
   });
 
   it("produces no results for an empty directory", async () => {
