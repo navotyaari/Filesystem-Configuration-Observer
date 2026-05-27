@@ -1,7 +1,7 @@
 import { join } from "node:path";
 import { homedir } from "node:os";
 import { lstat } from "node:fs/promises";
-import { readState, writeState } from "./state.js";
+import { readState, writeState, applyEvent } from "./state.js";
 import { crawl } from "./crawler.js";
 import { computeDiff } from "./diff.js";
 import { createWatcher } from "./watcher/factory.js";
@@ -40,7 +40,7 @@ async function main(): Promise<void> {
   }
 
   const crawlTimestamp = new Date().toISOString();
-  const currentState: StateFile = {
+  let currentState: StateFile = {
     schemaVersion: 1,
     updatedAt: crawlTimestamp,
     files: Object.fromEntries(
@@ -59,13 +59,7 @@ async function main(): Promise<void> {
 
   await watcher.start(root, crawledMap, (record) => {
     emitRecord(record);
-    const eventTime = new Date().toISOString();
-    if (record.type === "deleted") {
-      delete currentState.files[record.path];
-    } else if (record.type === "created" || record.type === "modified") {
-      currentState.files[record.path] = { fingerprint: record.fingerprint, lastSeenAt: eventTime, config: record.config };
-    }
-    currentState.updatedAt = eventTime;
+    currentState = applyEvent(currentState, record, new Date().toISOString());
     writeQueue = writeQueue.then(() =>
       writeState(STATE_PATH, currentState).catch(() => {
         emitError({ type: "error", path: STATE_PATH, timestamp: new Date().toISOString(), reason: "unknown" });
