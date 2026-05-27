@@ -78,12 +78,21 @@ export async function* crawl(root: string): AsyncGenerator<DiscoveredRecord> {
   (async () => {
     for await (const filePath of walkPaths(root)) {
       inFlight++;
-      void limit(() => processFile(filePath)).then(result => {
-        buffer.push(result);
-        inFlight--;
-        notify?.();
-        notify = null;
-      });
+      void limit(() => processFile(filePath))
+        .then(result => { buffer.push(result); })
+        .catch(() => {
+          emitError({
+            type: "error",
+            path: filePath,
+            timestamp: new Date().toISOString(),
+            reason: "unknown",
+          });
+        })
+        .finally(() => {
+          inFlight--;
+          notify?.();
+          notify = null;
+        });
     }
   })()
     .catch(() => {
