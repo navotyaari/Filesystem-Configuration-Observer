@@ -1,4 +1,4 @@
-import { readFile, writeFile, mkdir } from "node:fs/promises";
+import { readFile, writeFile, rename, mkdir } from "node:fs/promises";
 import { homedir } from "node:os";
 import { join, dirname } from "node:path";
 import { emitError } from "./emitter.js";
@@ -33,6 +33,9 @@ export async function readState(statePath: string = DEFAULT_STATE_PATH): Promise
 }
 
 export async function writeState(statePath: string = DEFAULT_STATE_PATH, state: StateFile): Promise<void> {
-  await mkdir(dirname(statePath), { recursive: true });
-  await writeFile(statePath, JSON.stringify(state));
+  const dir = dirname(statePath);
+  await mkdir(dir, { recursive: true });
+  const tmpPath = statePath + ".tmp";
+  await writeFile(tmpPath, JSON.stringify(state));
+  await rename(tmpPath, statePath);
 }
