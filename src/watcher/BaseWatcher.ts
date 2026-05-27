@@ -2,6 +2,7 @@ import { lstat, readFile } from "node:fs/promises";
 import type { Stats } from "node:fs";
 import { computeFingerprint } from "../fingerprint.js";
 import { emitError } from "../emitter.js";
+import { isConfig } from "../validate.js";
 import type { OutputRecord, Config, CreatedRecord, ModifiedRecord, DeletedRecord } from "../types.js";
 
 const MAX_FILE_SIZE = 1024 * 1024;
@@ -80,13 +81,18 @@ export abstract class BaseWatcher {
       return;
     }
 
-    let config: Config;
+    let parsed: unknown;
     try {
-      config = JSON.parse(content.toString()) as Config;
+      parsed = JSON.parse(content.toString());
     } catch {
       emitError({ type: "error", path: filePath, timestamp, reason: "invalid_json" });
       return;
     }
+    if (!isConfig(parsed)) {
+      emitError({ type: "error", path: filePath, timestamp, reason: "invalid_json" });
+      return;
+    }
+    const config: Config = parsed;
 
     const fingerprint = computeFingerprint(content);
     const previous = this.known.get(filePath);

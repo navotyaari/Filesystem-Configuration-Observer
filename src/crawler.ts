@@ -3,7 +3,8 @@ import { join } from "node:path";
 import pLimit from "p-limit";
 import { computeFingerprint } from "./fingerprint.js";
 import { emitError } from "./emitter.js";
-import type { DiscoveredRecord, Config } from "./types.js";
+import { isConfig } from "./validate.js";
+import type { DiscoveredRecord } from "./types.js";
 
 const MAX_FILE_SIZE = 1024 * 1024;
 
@@ -33,9 +34,9 @@ async function processFile(filePath: string): Promise<DiscoveredRecord | null> {
   }
 
   const content = await readFile(filePath);
-  let config: Config;
+  let parsed: unknown;
   try {
-    config = JSON.parse(content.toString()) as Config;
+    parsed = JSON.parse(content.toString());
   } catch {
     emitError({
       type: "error",
@@ -45,6 +46,16 @@ async function processFile(filePath: string): Promise<DiscoveredRecord | null> {
     });
     return null;
   }
+  if (!isConfig(parsed)) {
+    emitError({
+      type: "error",
+      path: filePath,
+      timestamp: new Date().toISOString(),
+      reason: "invalid_json",
+    });
+    return null;
+  }
+  const config = parsed;
 
   return {
     schemaVersion: 1,
