@@ -77,6 +77,7 @@ async function main(): Promise<void> {
 
   const shutdown = async (): Promise<void> => {
     await watcher.stop();
+    await pendingWrite;
     process.exit(0);
   };
 
