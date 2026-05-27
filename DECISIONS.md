@@ -30,6 +30,8 @@ TypeScript was chosen for its strict type system, which catches interface mismat
 
 **Why IWatcher interface:** The rest of the application — `index.ts`, tests, and future integrations — should not know which OS it is running on. The `IWatcher` interface enforces this boundary. `factory.ts` selects the correct implementation based on `process.platform` and is the only place in the codebase where the OS is inspected.
 
+**Why the handler is passed to `start` rather than registered via `onEvent`:** An earlier design had a separate `onEvent(handler)` method that had to be called before `start`. Nothing in the type system enforced this ordering — if `start` fired an event before `onEvent` was called, the handler would be null and the event silently dropped. Passing the handler directly to `start` makes the correct ordering structurally impossible to violate: the handler is required at the point the watcher begins watching, with no separate registration step.
+
 **RecursiveWatcher (macOS and Windows):** Uses `fs.watch(root, { recursive: true })`, which delegates to FSEvents on macOS and `ReadDirectoryChangesW` on Windows. A single watcher handle covers the entire tree.
 
 **LinuxWatcher:** The Linux `inotify` subsystem does not support recursive watching natively. `LinuxWatcher` registers one `fs.watch` handle per directory. When a new subdirectory is created, it immediately registers a watcher for that directory and scans for any files already inside it, so no event is missed.
@@ -50,9 +52,21 @@ The state file lives at `~/.config/fs-observer/state.json` rather than inside th
 
 ---
 
+## State File: Atomic Writes
+
+The state file is written atomically: the new content is first written to a sibling `.tmp` file, then `rename` replaces the real file in a single filesystem operation. `rename` is atomic on Linux, macOS, and Windows (same volume), so the state file is always either the previous complete version or the new complete version — never a partial write. A non-atomic `writeFile` directly to the state path would truncate the file before writing; a process kill between those two operations would leave the file empty or corrupt, causing the next startup to lose its entire diff history.
+
+---
+
 ## Fingerprint Algorithm
 
 SHA-256 was chosen because it is available in `node:crypto` with no external dependency, is collision-resistant for all practical purposes, and is universally understood. The algorithm name is included as a prefix in every fingerprint value (`"sha256:<hex>"`) so that downstream consumers can parse it without assuming the algorithm. If a future version of the tool switches to a faster algorithm (e.g., BLAKE3), existing saved reports and state files remain interpretable without ambiguity.
+
+---
+
+## Config Validation
+
+Config files are validated at runtime with a type guard (`isConfig`) rather than accepted via an unchecked cast (`JSON.parse(...) as Config`). The guard checks that the top-level object has `name`, `version`, and `servers` fields of the correct types, and recursively checks that every item in `servers` has `name`, `command`, and `args` fields — including that `args` contains only strings. A file that passes `JSON.parse` but fails `isConfig` is treated the same as invalid JSON: a warning is emitted to stderr and the file is skipped. This prevents malformed files from silently producing records with undefined fields at runtime.
 
 ---
 
