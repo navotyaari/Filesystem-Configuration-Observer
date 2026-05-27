@@ -78,13 +78,17 @@ npm start /path | jq 'select(.source == "startup_diff")'
 
 | Module | Responsibility |
 |---|---|
-| `crawler.ts` | Traverses the directory tree as an `AsyncGenerator`, yielding one `DiscoveredRecord` per valid config file. Traversal is sequential; file processing is concurrent via `p-limit` with a cap of 20. |
+| `crawler.ts` | Traverses the directory tree as an `AsyncGenerator`, yielding one `DiscoveredRecord` per valid config file. Traversal and file processing run concurrently. Each path is submitted to p-limit immediately on discovery; results are yielded as each individual file read completes. Up to 20 reads are in flight at all times. |
 | `fingerprint.ts` | Computes a SHA-256 digest of raw file bytes and returns it as `"sha256:<hex>"`. |
 | `emitter.ts` | Serialises output records to stdout and error records to stderr as NDJSON. All output in the codebase routes through this module — `console.log` is never called elsewhere. |
 | `state.ts` | Reads and writes the persisted state file at `~/.config/fs-observer/state.json`. Returns an empty state on first run or on corruption. |
 | `diff.ts` | Compares the persisted state map against the freshly crawled map and produces `created`, `modified`, and `deleted` records with `source: "startup_diff"`. |
+| `validate.ts` | Runtime type guard (`isConfig`) that validates parsed JSON conforms to the `Config` shape before it is accepted. Rejects files with missing fields or malformed server entries. |
+| `constants.ts` | Shared constants — currently `MAX_FILE_SIZE` (1 MB). |
+| `utils.ts` | Shared utilities — currently `isNodeError`, a type guard for `NodeJS.ErrnoException`. |
 | `types.ts` | All shared TypeScript interfaces — no logic. |
-| `watcher/IWatcher.ts` | Interface contract (`start`, `stop`, `onEvent`) that all watcher implementations must satisfy. |
+| `watcher/IWatcher.ts` | Interface contract (`start`, `stop`) that all watcher implementations must satisfy — the event handler is passed as a parameter to `start`, eliminating the need for a separate registration step. |
+| `watcher/BaseWatcher.ts` | Abstract base class shared by both watcher implementations. Contains the debounce logic, `processChange`, and the `known` file map. Concrete watchers extend it and implement only the OS-specific `start` and `stop`. |
 | `watcher/factory.ts` | Selects the correct watcher implementation based on `process.platform`. |
 | `watcher/RecursiveWatcher.ts` | macOS and Windows implementation. Uses a single `fs.watch` handle with `{ recursive: true }` and a per-file 100 ms debounce. |
 | `watcher/LinuxWatcher.ts` | Linux implementation. Registers one `fs.watch` handle per directory because the Linux kernel does not support recursive directory watching natively. Newly created subdirectories are registered immediately as they appear. |
