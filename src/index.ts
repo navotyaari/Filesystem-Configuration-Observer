@@ -6,7 +6,7 @@ import { crawl } from "./crawler.js";
 import { computeDiff } from "./diff.js";
 import { createWatcher } from "./watcher/factory.js";
 import { emitRecord, emitError } from "./emitter.js";
-import type { Config, StateFile } from "./types.js";
+import type { CrawledFile, StateFile } from "./types.js";
 
 const STATE_PATH = join(homedir(), ".config", "fs-observer", "state.json");
 
@@ -27,7 +27,7 @@ async function main(): Promise<void> {
   }
 
   const persistedState = await readState(STATE_PATH);
-  const crawledMap = new Map<string, { fingerprint: string; config: Config }>();
+  const crawledMap = new Map<string, CrawledFile>();
 
   for await (const record of crawl(root)) {
     emitRecord(record);

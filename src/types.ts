@@ -68,3 +68,5 @@ export interface StateFile {
   updatedAt: string;
   files: Record<string, StateEntry>;
 }
+
+export type CrawledFile = { fingerprint: string; config: Config };

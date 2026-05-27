@@ -1,6 +1,4 @@
-import type { Config, OutputRecord, CreatedRecord, ModifiedRecord, DeletedRecord, StateFile } from "./types.js";
-
-type CrawledFile = { fingerprint: string; config: Config };
+import type { OutputRecord, CreatedRecord, ModifiedRecord, DeletedRecord, StateFile, CrawledFile } from "./types.js";
 
 export function computeDiff(
   persisted: StateFile,
