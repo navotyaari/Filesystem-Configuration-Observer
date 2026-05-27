@@ -1,23 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { computeDiff } from "../src/diff.js";
-import type { Config } from "../src/types.js";
-
-type FreshFile = { fingerprint: string; config: Config };
-
-// StateEntry will need a config field added to types.ts before implementing
-// diff.ts. These tests assume StateEntry includes config so that ModifiedRecord
-// can carry previousConfig.
-interface StateEntryFull {
-  fingerprint: string;
-  lastSeenAt: string;
-  config: Config;
-}
-
-interface StateFileFull {
-  schemaVersion: 1;
-  updatedAt: string;
-  files: Record<string, StateEntryFull>;
-}
+import type { Config, StateFile, CrawledFile } from "../src/types.js";
 
 const timestamp = "2026-05-27T00:00:00.000Z";
 const path = "/test/config.json";
@@ -38,13 +21,13 @@ const configV2: Config = {
 const fingerprintV1 = "sha256:aaaa";
 const fingerprintV2 = "sha256:bbbb";
 
-const emptyState: StateFileFull = {
+const emptyState: StateFile = {
   schemaVersion: 1,
   updatedAt: timestamp,
   files: {},
 };
 
-const stateWithOneFile: StateFileFull = {
+const stateWithOneFile: StateFile = {
   schemaVersion: 1,
   updatedAt: timestamp,
   files: {
@@ -54,7 +37,7 @@ const stateWithOneFile: StateFileFull = {
 
 describe("computeDiff", () => {
   it("emits a created event for a file in the fresh crawl but not in persisted state", () => {
-    const fresh = new Map<string, FreshFile>([[path, { fingerprint: fingerprintV1, config: configV1 }]]);
+    const fresh = new Map<string, CrawledFile>([[path, { fingerprint: fingerprintV1, config: configV1 }]]);
     const results = computeDiff(emptyState, fresh);
 
     expect(results).toHaveLength(1);
@@ -63,7 +46,7 @@ describe("computeDiff", () => {
   });
 
   it("emits a deleted event for a file in persisted state but not in the fresh crawl", () => {
-    const fresh = new Map<string, FreshFile>();
+    const fresh = new Map<string, CrawledFile>();
     const results = computeDiff(stateWithOneFile, fresh);
 
     expect(results).toHaveLength(1);
@@ -72,7 +55,7 @@ describe("computeDiff", () => {
   });
 
   it("emits a modified event when fingerprints differ", () => {
-    const fresh = new Map<string, FreshFile>([[path, { fingerprint: fingerprintV2, config: configV2 }]]);
+    const fresh = new Map<string, CrawledFile>([[path, { fingerprint: fingerprintV2, config: configV2 }]]);
     const results = computeDiff(stateWithOneFile, fresh);
 
     expect(results).toHaveLength(1);
@@ -80,14 +63,14 @@ describe("computeDiff", () => {
   });
 
   it("emits nothing when the fingerprint is unchanged", () => {
-    const fresh = new Map<string, FreshFile>([[path, { fingerprint: fingerprintV1, config: configV1 }]]);
+    const fresh = new Map<string, CrawledFile>([[path, { fingerprint: fingerprintV1, config: configV1 }]]);
     const results = computeDiff(stateWithOneFile, fresh);
 
     expect(results).toHaveLength(0);
   });
 
   it("modified record includes both fingerprint and previousFingerprint", () => {
-    const fresh = new Map<string, FreshFile>([[path, { fingerprint: fingerprintV2, config: configV2 }]]);
+    const fresh = new Map<string, CrawledFile>([[path, { fingerprint: fingerprintV2, config: configV2 }]]);
     const results = computeDiff(stateWithOneFile, fresh);
     const record = results[0];
 
@@ -99,7 +82,7 @@ describe("computeDiff", () => {
   });
 
   it("modified record includes both config and previousConfig", () => {
-    const fresh = new Map<string, FreshFile>([[path, { fingerprint: fingerprintV2, config: configV2 }]]);
+    const fresh = new Map<string, CrawledFile>([[path, { fingerprint: fingerprintV2, config: configV2 }]]);
     const results = computeDiff(stateWithOneFile, fresh);
     const record = results[0];
 
@@ -111,7 +94,7 @@ describe("computeDiff", () => {
   });
 
   it("emits created events for all files when state is empty", () => {
-    const fresh = new Map<string, FreshFile>([
+    const fresh = new Map<string, CrawledFile>([
       [path, { fingerprint: fingerprintV1, config: configV1 }],
       [otherPath, { fingerprint: fingerprintV2, config: configV2 }],
     ]);
@@ -122,7 +105,7 @@ describe("computeDiff", () => {
   });
 
   it("emits deleted events for all files when fresh crawl is empty", () => {
-    const state: StateFileFull = {
+    const state: StateFile = {
       schemaVersion: 1,
       updatedAt: timestamp,
       files: {
@@ -137,7 +120,7 @@ describe("computeDiff", () => {
   });
 
   it("all emitted diff records have source: 'startup_diff'", () => {
-    const fresh = new Map<string, FreshFile>([[path, { fingerprint: fingerprintV1, config: configV1 }]]);
+    const fresh = new Map<string, CrawledFile>([[path, { fingerprint: fingerprintV1, config: configV1 }]]);
     const results = computeDiff(emptyState, fresh);
 
     expect(results.every((r) => r.source === "startup_diff")).toBe(true);
