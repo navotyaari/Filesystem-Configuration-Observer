@@ -28,13 +28,12 @@ export abstract class BaseWatcher {
     if (existing !== undefined) clearTimeout(existing);
     const timer = setTimeout(() => {
       this.debounceTimers.delete(filePath);
-      this.processChange(filePath).catch(() => {
-        emitError({
-          type: "error",
-          path: filePath,
-          timestamp: new Date().toISOString(),
-          reason: "unknown",
-        });
+      this.processChange(filePath).catch((error: unknown) => {
+        const reason =
+          isNodeError(error) && error.code === "EACCES"
+            ? "permission_denied"
+            : "unknown";
+        emitError({ type: "error", path: filePath, timestamp: new Date().toISOString(), reason });
       });
     }, DEBOUNCE_MS);
     this.debounceTimers.set(filePath, timer);
@@ -73,8 +72,12 @@ export abstract class BaseWatcher {
     let content: Buffer;
     try {
       content = await readFile(filePath);
-    } catch {
-      emitError({ type: "error", path: filePath, timestamp, reason: "unknown" });
+    } catch (error) {
+      const reason =
+        isNodeError(error) && error.code === "EACCES"
+          ? "permission_denied"
+          : "unknown";
+      emitError({ type: "error", path: filePath, timestamp, reason });
       return;
     }
 

@@ -13,6 +13,7 @@ import { computeFingerprint } from "./fingerprint.js";
 import { emitError } from "./emitter.js";
 import { isConfig } from "./validate.js";
 import { MAX_FILE_SIZE } from "./constants.js";
+import { isNodeError } from "./utils.js";
 import type { DiscoveredRecord } from "./types.js";
 
 async function* walkPaths(dir: string): AsyncGenerator<string> {
@@ -87,13 +88,12 @@ export async function* crawl(root: string): AsyncGenerator<DiscoveredRecord> {
       inFlight++;
       void limit(() => processFile(filePath))
         .then(result => { if (result !== null) buffer.push(result); })
-        .catch(() => {
-          emitError({
-            type: "error",
-            path: filePath,
-            timestamp: new Date().toISOString(),
-            reason: "unknown",
-          });
+        .catch((error: unknown) => {
+          const reason =
+            isNodeError(error) && error.code === "EACCES"
+              ? "permission_denied"
+              : "unknown";
+          emitError({ type: "error", path: filePath, timestamp: new Date().toISOString(), reason });
         })
         .finally(() => {
           inFlight--;
