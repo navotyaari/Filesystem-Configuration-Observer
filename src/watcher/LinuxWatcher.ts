@@ -33,7 +33,7 @@ export class LinuxWatcher extends BaseWatcher implements IWatcher {
     const watcher = watch(dir, (_, filename) => {
       if (filename === null) return;
       const fullPath = join(dir, filename.toString());
-      this.handleEventAsync(fullPath).catch(() => {});
+      this.handleEvent(fullPath).catch(() => {});
     });
     watcher.on("error", () => {
       watcher.close();
@@ -89,7 +89,7 @@ export class LinuxWatcher extends BaseWatcher implements IWatcher {
     }
   }
 
-  private async handleEventAsync(fullPath: string): Promise<void> {
+  private async handleEvent(fullPath: string): Promise<void> {
     let stat: Stats;
     try {
       stat = await lstat(fullPath);
