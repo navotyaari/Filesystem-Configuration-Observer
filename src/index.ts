@@ -55,6 +55,8 @@ async function main(): Promise<void> {
 
   const watcher = createWatcher();
 
+  let pendingWrite = Promise.resolve();
+
   watcher.onEvent((record) => {
     emitRecord(record);
     const eventTime = new Date().toISOString();
@@ -64,13 +66,11 @@ async function main(): Promise<void> {
       currentState.files[record.path] = { fingerprint: record.fingerprint, lastSeenAt: eventTime, config: record.config };
     }
     currentState.updatedAt = eventTime;
-    void (async () => {
-      try {
-        await writeState(STATE_PATH, currentState);
-      } catch {
+    pendingWrite = pendingWrite.then(() =>
+      writeState(STATE_PATH, currentState).catch(() => {
         emitError({ type: "error", path: STATE_PATH, timestamp: new Date().toISOString(), reason: "unknown" });
-      }
-    })();
+      })
+    );
   });
 
   await watcher.start(root, crawledMap);
