@@ -1,1 +1,38 @@
-// state
+import { readFile, writeFile, mkdir } from "node:fs/promises";
+import { homedir } from "node:os";
+import { join, dirname } from "node:path";
+import { emitError } from "./emitter.js";
+import type { StateFile } from "./types.js";
+
+const DEFAULT_STATE_PATH = join(homedir(), ".config", "fs-observer", "state.json");
+
+function buildEmptyState(): StateFile {
+  return { schemaVersion: 1, updatedAt: new Date().toISOString(), files: {} };
+}
+
+function isNodeError(error: unknown): error is NodeJS.ErrnoException {
+  return error instanceof Error && "code" in error;
+}
+
+export async function readState(statePath: string = DEFAULT_STATE_PATH): Promise<StateFile> {
+  try {
+    const raw = await readFile(statePath, "utf-8");
+    return JSON.parse(raw) as StateFile;
+  } catch (error) {
+    if (isNodeError(error) && error.code === "ENOENT") {
+      return buildEmptyState();
+    }
+    emitError({
+      type: "error",
+      path: statePath,
+      timestamp: new Date().toISOString(),
+      reason: "invalid_json",
+    });
+    return buildEmptyState();
+  }
+}
+
+export async function writeState(statePath: string = DEFAULT_STATE_PATH, state: StateFile): Promise<void> {
+  await mkdir(dirname(statePath), { recursive: true });
+  await writeFile(statePath, JSON.stringify(state));
+}
