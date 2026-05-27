@@ -159,8 +159,12 @@ describe("integration: diff / restart", () => {
     expect(typeof modified[0].fingerprint).toBe("string");
     expect(typeof modified[0].previousFingerprint).toBe("string");
     expect(modified[0].fingerprint).not.toBe(modified[0].previousFingerprint);
-    expect(modified[0].previousConfig?.version).toBe(validConfig.version);
-    expect(modified[0].config?.version).toBe(updatedConfig.version);
+    const record = modified[0] as {
+      config: { version: string };
+      previousConfig: { version: string };
+    };
+    expect(record.previousConfig.version).toBe("1.0.0");
+    expect(record.config.version).toBe("2.0.0");
   }, 30000);
 
   it("corrupt state file is handled gracefully — files emit as created with source: 'startup_diff'", async () => {

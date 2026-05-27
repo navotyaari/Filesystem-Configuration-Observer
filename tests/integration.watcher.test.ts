@@ -15,6 +15,8 @@ interface ParsedRecord {
   path: string;
   fingerprint?: string;
   previousFingerprint?: string;
+  config?: { version: string };
+  previousConfig?: { version: string };
 }
 
 const validConfig = {
@@ -126,6 +128,8 @@ describe("integration: watcher", () => {
     expect(typeof modified[0].fingerprint).toBe("string");
     expect(typeof modified[0].previousFingerprint).toBe("string");
     expect(modified[0].fingerprint).not.toBe(modified[0].previousFingerprint);
+    expect(modified[0].previousConfig?.version).toBe("1.0.0");
+    expect(modified[0].config?.version).toBe("2.0.0");
   }, 30000);
 
   it("deleting a *.config.json file emits a deleted record with source 'watch'", async () => {
