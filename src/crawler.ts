@@ -1,3 +1,11 @@
+/**
+ * Crawls a directory tree and yields DiscoveredRecord objects as each file is
+ * processed. Traversal and file I/O run concurrently: paths are submitted to
+ * p-limit immediately on discovery, and results are yielded as each read
+ * completes — without waiting for the full tree to be walked first. A
+ * producer-consumer queue (notify/inFlight/walkDone) coordinates the async
+ * IIFE producer with the generator consumer.
+ */
 import { readdir, lstat, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import pLimit from "p-limit";
