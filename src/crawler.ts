@@ -102,8 +102,12 @@ export async function* crawl(root: string): AsyncGenerator<DiscoveredRecord> {
         });
     }
   })()
-    .catch(() => {
-      emitError({ type: "error", path: root, timestamp: new Date().toISOString(), reason: "unknown" });
+    .catch((error: unknown) => {
+      const reason =
+        isNodeError(error) && error.code === "EACCES"
+          ? "permission_denied"
+          : "unknown";
+      emitError({ type: "error", path: root, timestamp: new Date().toISOString(), reason });
     })
     .finally(() => {
       walkDone = true;
