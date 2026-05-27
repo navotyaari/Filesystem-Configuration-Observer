@@ -75,7 +75,7 @@ export async function* crawl(root: string): AsyncGenerator<DiscoveredRecord> {
       });
     }
     walkDone = true;
-    if (notify !== null) notify();
+    (notify as (() => void) | null)?.();
     notify = null;
   })();
 
