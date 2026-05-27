@@ -4,9 +4,8 @@ import pLimit from "p-limit";
 import { computeFingerprint } from "./fingerprint.js";
 import { emitError } from "./emitter.js";
 import { isConfig } from "./validate.js";
+import { MAX_FILE_SIZE } from "./constants.js";
 import type { DiscoveredRecord } from "./types.js";
-
-const MAX_FILE_SIZE = 1024 * 1024;
 
 async function* walkPaths(dir: string): AsyncGenerator<string> {
   const entries = await readdir(dir, { withFileTypes: true });

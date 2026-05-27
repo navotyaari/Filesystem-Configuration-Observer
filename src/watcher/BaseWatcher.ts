@@ -3,9 +3,9 @@ import type { Stats } from "node:fs";
 import { computeFingerprint } from "../fingerprint.js";
 import { emitError } from "../emitter.js";
 import { isConfig } from "../validate.js";
+import { MAX_FILE_SIZE } from "../constants.js";
 import type { OutputRecord, Config, CreatedRecord, ModifiedRecord, DeletedRecord } from "../types.js";
 
-const MAX_FILE_SIZE = 1024 * 1024;
 const DEBOUNCE_MS = 100;
 
 interface KnownEntry {
