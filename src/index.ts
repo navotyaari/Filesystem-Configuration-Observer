@@ -1,14 +1,10 @@
-import { join } from "node:path";
-import { homedir } from "node:os";
 import { lstat } from "node:fs/promises";
-import { readState, writeState, applyEvent } from "./state.js";
+import { readState, writeState, applyEvent, STATE_PATH } from "./state.js";
 import { crawl } from "./crawler.js";
 import { computeDiff } from "./diff.js";
 import { createWatcher } from "./watcher/factory.js";
 import { emitRecord, emitError } from "./emitter.js";
 import type { CrawledFile, StateFile } from "./types.js";
-
-const STATE_PATH = join(homedir(), ".config", "fs-observer", "state.json");
 
 async function main(): Promise<void> {
   const root = process.argv[2];
