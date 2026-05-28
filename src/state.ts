@@ -3,7 +3,7 @@ import { homedir } from "node:os";
 import { join, dirname } from "node:path";
 import { emitError } from "./emitter.js";
 import { isNodeError } from "./utils.js";
-import type { StateFile, OutputRecord } from "./types.js";
+import type { StateFile, CreatedRecord, ModifiedRecord, DeletedRecord } from "./types.js";
 
 export const STATE_PATH = join(homedir(), ".config", "fs-observer", "state.json");
 
@@ -39,7 +39,7 @@ export async function readState(statePath: string = STATE_PATH): Promise<StateFi
   }
 }
 
-export function applyEvent(state: StateFile, record: OutputRecord, eventTime: string): StateFile {
+export function applyEvent(state: StateFile, record: CreatedRecord | ModifiedRecord | DeletedRecord, eventTime: string): StateFile {
   const files = { ...state.files };
   if (record.type === "deleted") {
     delete files[record.path];
