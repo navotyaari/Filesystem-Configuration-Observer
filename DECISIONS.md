@@ -88,6 +88,18 @@ Config files are validated at runtime with a type guard (`isConfig`) rather than
 
 ---
 
+## Crawl Records and Startup Diff: Double Emission on First Run
+
+On first run with no state file, every discovered file appears twice on `stdout`: once as `type: "discovered"` with `source: "crawl"` (the crawler found it on disk), and once as `type: "created"` with `source: "startup_diff"` (the diff against empty state treats every file as new). This is expected behaviour, not a bug.
+
+The two records carry different semantic meaning. A `discovered` record means "this file exists right now on disk." A `created` record means "this file appeared since the last known state." A downstream consumer should use the `source` field to distinguish context: `"crawl"` records describe current reality; `"startup_diff"` records describe deltas relative to the previous run.
+
+On subsequent runs, an unchanged file produces only a `discovered` record with no corresponding diff event, because the persisted state already reflects its fingerprint.
+
+The alternative design — suppressing the `startup_diff` output on first run — was rejected because it would require the diff logic to distinguish between two very different conditions that both present as empty state: a genuine first run, and a run where all previously known files have been deleted. Conflating these two conditions in the diff layer would either suppress real deletion events or require coupling the diff module to state-file metadata it has no business knowing about. Emitting both records in all cases keeps the diff logic simple and unconditional.
+
+---
+
 ## Change Detection: Custom State vs Git
 
 We considered leveraging Git for change detection (comparing the current working tree against a baseline commit) instead of maintaining a bespoke state file. We rejected this approach for three reasons: (1) the watched directory is not required to be a Git repository — it may be any path on the filesystem; (2) querying Git's object database reliably from an external process requires spawning `git` as a subprocess, introducing a dependency on `git` being installed and on the shell environment; (3) a custom state file can be written atomically with exactly the fields the tool needs, whereas Git's representation is designed for human-readable version history, not machine-queryable snapshots of arbitrary content fingerprints. The custom state file approach is simpler, dependency-free, and purpose-built for the problem.
