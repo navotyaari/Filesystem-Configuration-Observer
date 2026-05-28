@@ -35,7 +35,9 @@ export class LinuxWatcher extends BaseWatcher implements IWatcher {
     const watcher = watch(dir, (_, filename) => {
       if (filename === null) return;
       const fullPath = join(dir, filename.toString());
-      this.handleEvent(fullPath).catch(() => {});
+      this.handleEvent(fullPath).catch(() => {
+        emitError({ type: "error", path: dir, timestamp: new Date().toISOString(), reason: "unknown" });
+      });
     });
     watcher.on("error", () => {
       emitError({
