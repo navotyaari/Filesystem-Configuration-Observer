@@ -33,9 +33,9 @@ The process runs until interrupted with `Ctrl+C`. Every event is written as a si
 **Example output**
 
 ```
-{"schemaVersion":1,"type":"discovered","source":"crawl","path":"/srv/configs/app.config.json","timestamp":"2026-05-27T18:00:01.000Z","fingerprint":"sha256:3a7bd3e2","config":{"name":"app","version":"1.0.0","servers":[{"name":"main","command":"node","args":["index.js"]}]}}
-{"schemaVersion":1,"type":"created","source":"startup_diff","path":"/srv/configs/new.config.json","timestamp":"2026-05-27T18:00:01.012Z","fingerprint":"sha256:9f2c1b4a","config":{"name":"new-service","version":"0.1.0","servers":[]}}
-{"schemaVersion":1,"type":"modified","source":"watch","path":"/srv/configs/app.config.json","timestamp":"2026-05-27T18:04:22.110Z","fingerprint":"sha256:c1d2e3f4","previousFingerprint":"sha256:3a7bd3e2","config":{"name":"app","version":"2.0.0","servers":[{"name":"main","command":"node","args":["server.js"]}]},"previousConfig":{"name":"app","version":"1.0.0","servers":[{"name":"main","command":"node","args":["index.js"]}]}}
+{"schemaVersion":1,"type":"discovered","source":"crawl","path":"/srv/configs/app.config.json","timestamp":"2026-05-27T18:00:01.000Z","fingerprint":"sha256:3a7bd3e2a1f4c8d0e5b9f6a2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2","config":{"name":"app","version":"1.0.0","servers":[{"name":"main","command":"node","args":["index.js"]}]}}
+{"schemaVersion":1,"type":"created","source":"startup_diff","path":"/srv/configs/new.config.json","timestamp":"2026-05-27T18:00:01.012Z","fingerprint":"sha256:9f2c1b4a5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5f6a7b8c9d0e1f23","config":{"name":"new-service","version":"0.1.0","servers":[]}}
+{"schemaVersion":1,"type":"modified","source":"watch","path":"/srv/configs/app.config.json","timestamp":"2026-05-27T18:04:22.110Z","fingerprint":"sha256:c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2","previousFingerprint":"sha256:3a7bd3e2a1f4c8d0e5b9f6a2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2","config":{"name":"app","version":"2.0.0","servers":[{"name":"main","command":"node","args":["server.js"]}]},"previousConfig":{"name":"app","version":"1.0.0","servers":[{"name":"main","command":"node","args":["index.js"]}]}}
 {"schemaVersion":1,"type":"deleted","source":"watch","path":"/srv/configs/old.config.json","timestamp":"2026-05-27T18:09:55.004Z"}
 ```
 
