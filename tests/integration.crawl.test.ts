@@ -5,7 +5,7 @@ import * as nodePath from "node:path";
 import * as os from "node:os";
 
 const tmpDir = nodePath.join(os.tmpdir(), "fs-observer-integration-test");
-const statePath = nodePath.join(os.homedir(), ".config", "fs-observer", "state.json");
+const testHomeDir = nodePath.join(os.tmpdir(), "fs-observer-crawl-home");
 const cliPath = nodePath.join(process.cwd(), "src", "index.ts");
 
 interface ParsedRecord {
@@ -29,6 +29,7 @@ function runCli(dir: string): { stdout: string; stderr: string } {
     encoding: "utf8",
     timeout: 10000,
     cwd: process.cwd(),
+    env: { ...process.env, HOME: testHomeDir, USERPROFILE: testHomeDir },
   });
   return { stdout: result.stdout ?? "", stderr: result.stderr ?? "" };
 }
@@ -42,14 +43,14 @@ function parseNdjson(output: string): ParsedRecord[] {
 
 describe("integration: crawl", () => {
   beforeEach(async () => {
+    await fs.rm(testHomeDir, { recursive: true, force: true });
     await fs.rm(tmpDir, { recursive: true, force: true });
     await fs.mkdir(tmpDir, { recursive: true });
-    await fs.rm(statePath, { force: true });
   });
 
   afterEach(async () => {
     await fs.rm(tmpDir, { recursive: true, force: true });
-    await fs.rm(statePath, { force: true });
+    await fs.rm(testHomeDir, { recursive: true, force: true });
   });
 
   it("emits exactly one discovered record for a single valid config file", async () => {
